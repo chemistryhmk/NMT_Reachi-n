@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>НМТ Хімія: Інтерактивний тренажер максимального рівня (24 завдання)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- KaTeX for formula typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .matrix-radio:checked {
+      background-color: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- TOP APP HEADER -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-700 flex items-center justify-center text-white font-black text-lg shadow-sm">
+          24
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Тренажер НМТ: Хімія (200 балів)</h1>
+            <span class="hidden sm:inline-block text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+              Режим навчання з поясненнями
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">РЙО • Гідроліз • Окисно-відновні процеси • Розрахункові задачі</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2 sm:space-x-4">
+        <!-- Mode Switch: Trainer vs Test Mode -->
+        <button id="toggleModeBtn" onclick="toggleTrainingMode()" class="flex items-center space-x-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">
+          <i data-lucide="book-open" class="w-4 h-4 text-blue-600"></i>
+          <span id="modeText">Режим: Навчальний</span>
+        </button>
+
+        <!-- Final Report Button -->
+        <button onclick="finishSession()" class="bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl transition duration-150 shadow-sm flex items-center space-x-1.5">
+          <i data-lucide="award" class="w-4 h-4"></i>
+          <span>Підсумок роботи</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKSPACE -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- LEFT: QUESTION DISPLAY & INTERACTIVE SOLVER (8 COLS) -->
+    <main class="lg:col-span-8 flex flex-col gap-6">
+      
+      <!-- MAIN QUESTION CARD -->
+      <div id="questionCard" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm transition relative">
+        <!-- Top bar inside question -->
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="qNumberBadge" class="bg-blue-700 text-white font-bold px-3 py-1 rounded-lg text-sm shadow-sm">
+              Завдання 1
+            </span>
+            <span id="qCategoryBadge" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-blue-50 text-blue-800 border border-blue-200">
+              РЙО
+            </span>
+            <span id="qPointsBadge" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">
+              1 бал
+            </span>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <button id="hintBtn" onclick="toggleHint()" class="flex items-center space-x-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 transition">
+              <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+              <span>Підказка</span>
+            </button>
+            <button id="flagBtn" onclick="toggleFlag()" class="flex items-center space-x-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 transition">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+              <span id="flagText">В закладки</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hint Box -->
+        <div id="hintBox" class="hidden mb-5 p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-amber-950 text-xs sm:text-sm">
+          <div class="flex items-center space-x-2 font-bold mb-1 text-amber-900">
+            <i data-lucide="info" class="w-4 h-4"></i>
+            <span>Теоретичний орієнтир:</span>
+          </div>
+          <div id="hintContent"></div>
+        </div>
+
+        <!-- Question Formulation -->
+        <div id="questionText" class="text-base sm:text-lg font-medium text-slate-900 mb-6 leading-relaxed">
+          Завантаження завдання...
+        </div>
+
+        <!-- Interactive Answer Container (Options, Matrix, or Numeric input) -->
+        <div id="answersContainer" class="space-y-3 mb-6"></div>
+
+        <!-- Feedback & Check Button Bar (Active Learning Core) -->
+        <div class="pt-4 pb-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center space-x-2">
+            <button id="btnCheckAnswer" onclick="checkCurrentAnswer()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition flex items-center space-x-1.5">
+              <i data-lucide="check-check" class="w-4 h-4"></i>
+              <span>Перевірити відповідь</span>
+            </button>
+            <button id="btnShowExplanation" onclick="toggleExplanation()" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition flex items-center space-x-1.5">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+              <span id="explanationBtnText">Показати розбір</span>
+            </button>
+          </div>
+
+          <div id="feedbackStatus" class="text-xs sm:text-sm font-semibold"></div>
+        </div>
+
+        <!-- Detailed Pedagogical Explanation Box -->
+        <div id="explanationContainer" class="hidden mt-5 p-5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-800 text-xs sm:text-sm space-y-3 leading-relaxed shadow-inner">
+          <div class="font-bold text-slate-900 flex items-center space-x-2 border-b border-slate-200 pb-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-blue-600"></i>
+            <span>Повний академічний аналіз та хімічне обґрунтування:</span>
+          </div>
+          <div id="explanationBody" class="space-y-2"></div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="flex items-center justify-between pt-5 border-t border-slate-100 mt-6">
+          <button id="prevBtn" onclick="navStep(-1)" class="flex items-center space-x-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>Попереднє</span>
+          </button>
+
+          <div class="text-xs text-slate-500 font-medium">
+            Завдання <span id="currentIdxNum" class="font-bold text-slate-900">1</span> з 24
+          </div>
+
+          <button id="nextBtn" onclick="navStep(1)" class="flex items-center space-x-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-blue-700 hover:bg-blue-800 text-white transition shadow-sm">
+            <span>Наступне</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- CHEMICAL TOOLS BAR -->
+      <div class="flex flex-wrap gap-3">
+        <button onclick="openModal('solubilityModal')" class="flex items-center space-x-2 bg-white border border-slate-300 hover:border-blue-500 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-blue-700 shadow-sm transition">
+          <i data-lucide="table" class="w-4 h-4 text-blue-600"></i>
+          <span>Таблиця розчинності солей, кислот і основ</span>
+        </button>
+        <button onclick="openModal('activityModal')" class="flex items-center space-x-2 bg-white border border-slate-300 hover:border-blue-500 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-blue-700 shadow-sm transition">
+          <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
+          <span>Ряд активності металів</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- RIGHT: 24-QUESTION NAVIGATION PALETTE & TOPIC STATS (4 COLS) -->
+    <aside class="lg:col-span-4 flex flex-col gap-6">
+      <!-- 24 QUESTION MAP -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600">
+            Карта завдань НМТ (24 питання)
+          </h2>
+          <span id="answeredCounter" class="text-xs font-bold text-blue-700">0/24 виконано</span>
+        </div>
+
+        <!-- Sections within Palette -->
+        <div class="space-y-3">
+          <div>
+            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+              1–18: Одиночний вибір (по 1 б.)
+            </div>
+            <div id="palettePart1" class="grid grid-cols-6 gap-2"></div>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+              19–20: Відповідності (по 3 б.)
+            </div>
+            <div id="palettePart2" class="grid grid-cols-6 gap-2"></div>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+              21–24: Розрахункові задачі з ОВР / РЙО (по 2 б.)
+            </div>
+            <div id="palettePart3" class="grid grid-cols-6 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] text-slate-600 font-medium">
+          <div class="flex items-center space-x-1.5">
+            <span class="w-3 h-3 rounded bg-blue-700"></span>
+            <span>Поточне</span>
+          </div>
+          <div class="flex items-center space-x-1.5">
+            <span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400"></span>
+            <span>Вірно розібрано</span>
+          </div>
+          <div class="flex items-center space-x-1.5">
+            <span class="w-3 h-3 rounded bg-rose-100 border border-rose-400"></span>
+            <span>Помилка (в процесі)</span>
+          </div>
+          <div class="flex items-center space-x-1.5">
+            <span class="w-3 h-3 rounded bg-amber-100 border border-amber-400"></span>
+            <span>У закладках ★</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESS BY COMPETENCY -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center space-x-2">
+          <i data-lucide="bar-chart-2" class="w-4 h-4 text-blue-600"></i>
+          <span>Освоєння ключових тем</span>
+        </h3>
+        
+        <div class="space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between font-semibold mb-1 text-slate-700">
+              <span>Реакції йонного обміну (РЙО)</span>
+              <span id="statRyo">0/8</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+              <div id="barStatRyo" class="bg-blue-600 h-full w-0 transition-all"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between font-semibold mb-1 text-slate-700">
+              <span>Гідроліз солей і середовище</span>
+              <span id="statHydro">0/8</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+              <div id="barStatHydro" class="bg-indigo-600 h-full w-0 transition-all"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between font-semibold mb-1 text-slate-700">
+              <span>Окисно-відновні реакції (ОВР)</span>
+              <span id="statOvr">0/8</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+              <div id="barStatOvr" class="bg-violet-600 h-full w-0 transition-all"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- SUMMARY MODAL (SESSION RESULTS & SCORE 100-200) -->
+  <div id="summaryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center mb-4">
+          <i data-lucide="trophy" class="w-9 h-9"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-slate-900 mb-1">Підсумок підготовки до НМТ</h3>
+        <p class="text-xs sm:text-sm text-slate-500 mb-6">Специфікація УЦОЯО: 24 завдання, 32 тестові бали</p>
+
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <span class="text-[11px] text-slate-500 font-semibold uppercase">Набрано тестових балів</span>
+            <div class="text-3xl font-extrabold text-blue-700 mt-1">
+              <span id="totalPointsScored">0</span> <span class="text-lg font-medium text-slate-400">/ 32</span>
+            </div>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <span class="text-[11px] text-slate-500 font-semibold uppercase">Рейтингова оцінка (100–200)</span>
+            <div id="scaledNmtScore" class="text-3xl font-extrabold text-emerald-600 mt-1">
+              100
+            </div>
+          </div>
+        </div>
+
+        <div class="text-left bg-slate-50 border border-slate-200 p-4 rounded-2xl mb-6 text-xs text-slate-700 space-y-2">
+          <div class="font-bold text-slate-900">Рекомендація для отримання 200 балів:</div>
+          <p id="recommendationText">Опрацюйте помилкові запитання, переглядаючи розгорнуті електронні баланси та пояснення до завдань.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button onclick="closeModal('summaryModal')" class="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 px-5 rounded-xl transition text-sm">
+            Продовжити роботу з завданнями
+          </button>
+          <button onclick="resetEverything()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-5 rounded-xl transition text-sm">
+            Скинути прогрес
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOLUBILITY TABLE MODAL -->
+  <div id="solubilityModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-200">
+        <h3 class="font-bold text-slate-900 text-sm sm:text-base flex items-center space-x-2">
+          <i data-lucide="table" class="w-4 h-4 text-blue-600"></i>
+          <span>Офіційна таблиця розчинності солей, кислот і основ (за температури 20–25 °C)</span>
+        </h3>
+        <button onclick="closeModal('solubilityModal')" class="p-1 rounded-lg text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="overflow-auto custom-scroll mt-3 text-xs">
+        <table class="w-full text-center border-collapse border border-slate-300">
+          <thead>
+            <tr class="bg-slate-100 font-bold text-slate-800">
+              <th class="border border-slate-300 p-1.5">Аніони / Катіони</th>
+              <th class="border border-slate-300 p-1.5">H<sup>+</sup></th>
+              <th class="border border-slate-300 p-1.5">Na<sup>+</sup>, K<sup>+</sup></th>
+              <th class="border border-slate-300 p-1.5">NH<sub>4</sub><sup>+</sup></th>
+              <th class="border border-slate-300 p-1.5">Ba<sup>2+</sup></th>
+              <th class="border border-slate-300 p-1.5">Ca<sup>2+</sup></th>
+              <th class="border border-slate-300 p-1.5">Mg<sup>2+</sup></th>
+              <th class="border border-slate-300 p-1.5">Al<sup>3+</sup></th>
+              <th class="border border-slate-300 p-1.5">Zn<sup>2+</sup></th>
+              <th class="border border-slate-300 p-1.5">Fe<sup>2+</sup></th>
+              <th class="border border-slate-300 p-1.5">Fe<sup>3+</sup></th>
+              <th class="border border-slate-300 p-1.5">Cu<sup>2+</sup></th>
+              <th class="border border-slate-300 p-1.5">Ag<sup>+</sup></th>
+            </tr>
+          </thead>
+          <tbody class="text-slate-700">
+            <tr>
+              <td class="font-bold bg-slate-50 border border-slate-300 p-1.5">OH<sup>-</sup></td>
+              <td class="border border-slate-300 p-1.5 text-slate-400">—</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р (NH₃↑)</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-amber-600">М</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600">Н</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600 bg-rose-50">Н (білий амф.)</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600 bg-rose-50">Н (білий амф.)</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600">Н (зеленкуватий)</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600 bg-amber-50">Н (бурий)</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600 bg-blue-50">Н (блакитний)</td>
+              <td class="border border-slate-300 p-1.5 text-slate-400">— (розпад)</td>
+            </tr>
+            <tr>
+              <td class="font-bold bg-slate-50 border border-slate-300 p-1.5">Cl<sup>-</sup></td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600 bg-rose-100">Н (білий сирнистий)</td>
+            </tr>
+            <tr>
+              <td class="font-bold bg-slate-50 border border-slate-300 p-1.5">SO<sub>4</sub><sup>2-</sup></td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600 bg-rose-100">Н (білий щільний)</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-amber-600">М</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-amber-600">М</td>
+            </tr>
+            <tr>
+              <td class="font-bold bg-slate-50 border border-slate-300 p-1.5">CO<sub>3</sub><sup>2-</sup></td>
+              <td class="border border-slate-300 p-1.5 text-slate-400">— (CO₂↑)</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600">Н</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600">Н</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600">Н</td>
+              <td class="border border-slate-300 p-1.5 text-slate-400">— (гідроліз)</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600">Н</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600">Н</td>
+              <td class="border border-slate-300 p-1.5 text-slate-400">— (гідроліз)</td>
+              <td class="border border-slate-300 p-1.5 text-slate-400">—</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600">Н (жовтуватий)</td>
+            </tr>
+            <tr>
+              <td class="font-bold bg-slate-50 border border-slate-300 p-1.5">S<sup>2-</sup></td>
+              <td class="border border-slate-300 p-1.5 text-slate-400">— (H₂S↑)</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-emerald-600">Р</td>
+              <td class="border border-slate-300 p-1.5 text-slate-400">— (гідроліз)</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600">Н (білий)</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600">Н (чорний)</td>
+              <td class="border border-slate-300 p-1.5 text-slate-400">— (ОВР)</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600 bg-slate-800 text-white">Н (чорний, нерозч. в HCl)</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-rose-600 bg-slate-800 text-white">Н (чорний)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY MODAL -->
+  <div id="activityModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-200">
+        <h3 class="font-bold text-slate-900 text-sm">Електрохімічний ряд напруг металів</h3>
+        <button onclick="closeModal('activityModal')" class="p-1 rounded-lg text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="my-4 p-3 bg-slate-50 border border-slate-200 rounded-xl text-center text-xs font-semibold leading-relaxed">
+        Li, K, Ba, Ca, Na, Mg, Al, Mn, Zn, Cr, Fe, Ni, Sn, Pb, <span class="text-rose-600 font-bold">[H₂]</span>, Cu, Hg, Ag, Pt, Au
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Зліва направо спадає відновна здатність простих речовин-металів і зростає окисна здатність відповідних катіонів.
+      </p>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // 24 HIGH-LEVEL NMT CHEMISTRY QUESTIONS CONFORMING TO 18 SINGLE + 2 MATCHING + 4 SHORT ANSWER
+    const quizData = [
+      // --- PART 1: SINGLE-CHOICE TASKS (1–18, 1 point each) ---
+      {
+        id: 1,
+        topic: "РЙО",
+        type: "single",
+        points: 1,
+        question: "До водного розчину, що містить по 0,1 моль катіонів $\\text{Ba}^{2+}$ та $\\text{Cu}^{2+}$, повільно за кімнатної температури додають розчин натрій гідроксиду до досягнення повного осадження обох катіонів. Яка мінімальна кількість речовини $\\text{NaOH}$ необхідна для цього процесу?",
+        hint: "Зверніть увагу на розчинність гідроксиду барію та гідроксиду купруму(II) у воді.",
+        options: [
+          { text: "0,1 моль" },
+          { text: "0,2 моль" },
+          { text: "0,4 моль" },
+          { text: "катіон $\\text{Ba}^{2+}$ взагалі не утворює осаду з $\\text{OH}^-$ у розведеному водному розчині" }
+        ],
+        correct: 3,
+        explanation: "<b>Аналіз типової пастки:</b> $\\text{Ba(OH)}_2$ є сильним, добре розчинним електролітом (лугом). При додаванні $\\text{NaOH}$ йони $\\text{Ba}^{2+}$ залишаються у розчині і осаду не дають. Осад утворює тільки купрум(II) гідроксид: $\\text{Cu}^{2+} + 2\\text{OH}^- \\rightarrow \\text{Cu(OH)}_2\\downarrow$. Отже, для повного осадження купруму необхідно 0,2 моль $\\text{NaOH}$, але осадити барій додаванням лугу неможливо, тому правильне формулювання відповідає варіанту Г."
+      },
+      {
+        id: 2,
+        topic: "РЙО",
+        type: "single",
+        points: 1,
+        question: "Укажіть пару електролітів, взаємодія між водними розчинами яких у співвідношенні кількостей речовин $1:1$ описується скороченим йонним рівнянням: $\\text{H}^+ + \\text{OH}^- \\rightarrow \\text{H}_2\\text{O}$ БЕЗ випадання жодного осаду:",
+        hint: "Перевірте розчинність усіх утворених продуктів та силу вихідних електролітів.",
+        options: [
+          { text: "$\\text{Ba(OH)}_2$ та $\\text{H}_2\\text{SO}_4$" },
+          { text: "$\\text{KOH}$ та $\\text{CH}_3\\text{COOH}$" },
+          { text: "$\\text{HNO}_3$ та $\\text{NaOH}$" },
+          { text: "$\\text{Ca(OH)}_2$ та $\\text{H}_3\\text{PO}_4$" }
+        ],
+        correct: 2,
+        explanation: "Рівняння $\\text{H}^+ + \\text{OH}^- \\rightarrow \\text{H}_2\\text{O}$ відповідає взаємодії сильної одноосновної кислоти з сильним розчинним однокислотним гідроксидом (лугом), де сіль повністю розчинна. У реакції $\\text{HNO}_3 + \\text{NaOH} \\rightarrow \\text{NaNO}_3 + \\text{H}_2\\text{O}$ всі йони сильні, осаду немає. $\\text{Ba(OH)}_2 + \\text{H}_2\\text{SO}_4$ додатково утворює нерозчинний осад $\\text{BaSO}_4\\downarrow$, а оцтова кислота є слабким електролітом і в йонному рівнянні записується молекулярно."
+      },
+      {
+        id: 3,
+        topic: "РЙО",
+        type: "single",
+        points: 1,
+        question: "До розчину цинк хлориду поступово по краплях додавали водний розчин натрій гідроксиду до утворення білого осаду, після чого продовжили додавати надлишок розчину лугу. Що спостерігатиметься далі?",
+        hint: "Пригадайте амфотерні властивості цинк гідроксиду та утворення розчинного тетрагідроксоцинкату.",
+        options: [
+          { text: "Виділення безбарвного газу з гострим запахом" },
+          { text: "Повне розчинення білого осаду з утворенням безбарвного прозорого розчину" },
+          { text: "Зміна забарвлення осаду з білого на бурий" },
+          { text: "Ніяких візуальних змін, осад цинк гідроксиду не реагує з лугами" }
+        ],
+        correct: 1,
+        explanation: "1-ша стадія: $\\text{Zn}^{2+} + 2\\text{OH}^- \\rightarrow \\text{Zn(OH)}_2\\downarrow$ (білий драглистий осад).<br>2-га стадія (надлишок лугу): внаслідок амфотерності цинк гідроксид розчиняється в лузі з утворенням розчинної комплексної солі: $\\text{Zn(OH)}_2 + 2\\text{NaOH} \\rightarrow \\text{Na}_2[\\text{Zn(OH)}_4]$. Осад повністю розчиняється."
+      },
+      {
+        id: 4,
+        topic: "РЙО",
+        type: "single",
+        points: 1,
+        question: "Який спільний осад випадає при дії сульфатної кислоти на водний розчин $\\text{BaCl}_2$ та розчин $\\text{Pb(NO}_3)_2$, але при цьому осад плюмбуму розчиняється в гарячому розчині лугу або ацетату амонію, а осад барію — ні?",
+        hint: "Нерозчинні солі сульфатної кислоти.",
+        options: [
+          { text: "Хлоридний осад" },
+          { text: "Сульфатний осад білого кольору" },
+          { text: "Оксидний осад" },
+          { text: "Гідрогенсульфатний осад" }
+        ],
+        correct: 1,
+        explanation: "Обидві речовини утворюють білі важкорозчинні сульфати: $\\text{BaSO}_4\\downarrow$ та $\\text{PbSO}_4\\downarrow$. На відміну від сульфату барію, сульфат плюмбуму має амфотерні властивості та здатність утворювати розчинні плюмбіти або ацетатні комплекси плюмбуму."
+      },
+      {
+        id: 5,
+        topic: "РЙО",
+        type: "single",
+        points: 1,
+        question: "Укажіть скорочене йонне рівняння, що відповідає реакції між розчином натрій гідрогенкарбонату та розчином хлоридної кислоти:",
+        hint: "Гідрогенкарбонат-аніон $\\text{HCO}_3^-$ є слабким електролітом другого ступеня дисоціації.",
+        options: [
+          { text: "$\\text{CO}_3^{2-} + 2\\text{H}^+ \\rightarrow \\text{CO}_2\\uparrow + \\text{H}_2\\text{O}$" },
+          { text: "$\\text{HCO}_3^- + \\text{H}^+ \\rightarrow \\text{CO}_2\\uparrow + \\text{H}_2\\text{O}$" },
+          { text: "$\\text{NaHCO}_3 + \\text{HCl} \\rightarrow \\text{NaCl} + \\text{CO}_2\\uparrow + \\text{H}_2\\text{O}$" },
+          { text: "$\\text{HCO}_3^- + \\text{Cl}^- \\rightarrow \\text{HCl} + \\text{CO}_3^{2-}$" }
+        ],
+        correct: 1,
+        explanation: "Натрій гідрогенкарбонат у воді дисоціює на $\\text{Na}^+$ та $\\text{HCO}_3^-$. Оскільки дисоціація $\\text{HCO}_3^-$ за другим ступенем незначна ($K_2 \\approx 4,8 \\cdot 10^{-11}$), кислий аніон записують у недисоційованій формі. Отже, скорочене йонне рівняння: $\\text{HCO}_3^- + \\text{H}^+ \\rightarrow \\text{CO}_2\\uparrow + \\text{H}_2\\text{O}$."
+      },
+      {
+        id: 6,
+        topic: "РЙО",
+        type: "single",
+        points: 1,
+        question: "Яку пару катіонів НЕ МОЖНА розділити за допомогою додавання розчину хлоридної кислоти (обидва катіони дають схожий ефект або обидва розчинні)?",
+        hint: "Розчинність хлоридів срібла, свинцю, барію та калію.",
+        options: [
+          { text: "$\\text{Ag}^+$ та $\\text{Cu}^{2+}$" },
+          { text: "$\\text{Pb}^{2+}$ та $\\text{Zn}^{2+}$" },
+          { text: "$\\text{K}^+$ та $\\text{Na}^+$" },
+          { text: "$\\text{Ag}^+$ та $\\text{Fe}^{3+}$" }
+        ],
+        correct: 2,
+        explanation: "Хлориди калію та натрію ($\\text{KCl}$ і $\\text{NaCl}$) є добре розчинними сполуками, тому додавання $\\text{HCl}$ не викликає жодних візуальних змін в обох випадках. Для пар з $\\text{Ag}^+$ або $\\text{Pb}^{2+}$ хлоридна кислота осаджує нерозчинні білі осади $\\text{AgCl}$ та $\\text{PbCl}_2$, відокремлюючи їх від міді, цинку або заліза."
+      },
+      {
+        id: 7,
+        topic: "Гідроліз",
+        type: "single",
+        points: 1,
+        question: "До водного розчину солі додали кілька крапель розчину фенолфталеїну, внаслідок чого розчин набув малинового кольору. Яка сіль містилася в розчині?",
+        hint: "Фенолфталеїн набуває малинового забарвлення лише за $\\text{pH} > 8,2$ (лужне середовище).",
+        options: [
+          { text: "$\\text{NH}_4\\text{NO}_3$" },
+          { text: "$\\text{Al}_2(\\text{SO}_4)_3$" },
+          { text: "$\\text{K}_2\\text{CO}_3$" },
+          { text: "$\\text{NaCl}$" }
+        ],
+        correct: 2,
+        explanation: "Фенолфталеїн стає малиновим лише у лужному середовищі. Серед запропонованих солей лужне середовище створює сіль, утворена сильним катіоном і слабким аніоном (гідроліз за аніоном): $\\text{CO}_3^{2-} + \\text{H}_2\\text{O} \\rightleftharpoons \\text{HCO}_3^- + \\text{OH}^-$. $\\text{NH}_4\\text{NO}_3$ та $\\text{Al}_2(\\text{SO}_4)_3$ гідролізують за катіоном (кисле середовище), а $\\text{NaCl}$ не гідролізує (нейтральне середовище)."
+      },
+      {
+        id: 8,
+        topic: "Гідроліз",
+        type: "single",
+        points: 1,
+        question: "Який процес відбувається при зливанні розчинів хром(III) нітрату та натрій сульфіду?",
+        hint: "Зверніть увагу на прочерк у таблиці розчинності для хром(III) сульфіду.",
+        options: [
+          { text: "Випадання чорного осаду $\\text{Cr}_2\\text{S}_3$" },
+          { text: "Утворення сірувато-зеленого осаду $\\text{Cr(OH)}_3$ та виділення газу $\\text{H}_2\\text{S}$" },
+          { text: "Реакція не відбувається, бо всі компоненти розчинні" },
+          { text: "Утворення металічного хрому та вільної сірки" }
+        ],
+        correct: 1,
+        explanation: "У водному розчині $\\text{Cr}_2\\text{S}_3$ не існує внаслідок незворотного сумісного гідролізу: катіони $\\text{Cr}^{3+}$ зв'язують $\\text{OH}^-$, а аніони $\\text{S}^{2-}$ зв'язують $\\text{H}^+$, взаємно зміщуючи рівновагу гідролізу до кінця: $2\\text{Cr}^{3+} + 3\\text{S}^{2-} + 6\\text{H}_2\\text{O} \\rightarrow 2\\text{Cr(OH)}_3\\downarrow + 3\\text{H}_2\\text{S}\\uparrow$."
+      },
+      {
+        id: 9,
+        topic: "Гідроліз",
+        type: "single",
+        points: 1,
+        question: "Укажіть сіль, гідроліз якої за першим ступенем приводить до утворення катіона $\\text{FeOH}^{2+}$:",
+        hint: "Гідроліз за катіоном солі тривалентного заліза.",
+        options: [
+          { text: "$\\text{FeSO}_4$" },
+          { text: "$\\text{Fe(NO}_3)_3$" },
+          { text: "$\\text{Fe(OH)}_2\\text{Cl}$" },
+          { text: "$\\text{K}_3[\\text{Fe(CN)}_6]$" }
+        ],
+        correct: 1,
+        explanation: "$\\text{Fe(NO}_3)_3$ містить катіони $\\text{Fe}^{3+}$. Перший ступінь гідролізу: $\\text{Fe}^{3+} + \\text{H}_2\\text{O} \\rightleftharpoons \\text{FeOH}^{2+} + \\text{H}^+$. Для $\\text{FeSO}_4$ катіон має ступінь окиснення $+2$, тому утворюється $\\text{FeOH}^+$."
+      },
+      {
+        id: 10,
+        topic: "Гідроліз",
+        type: "single",
+        points: 1,
+        question: "Як зміниться ступінь гідролізу натрій ацетату $\\text{CH}_3\\text{COONa}$ при розбавленні розчину водою та при його нагріванні?",
+        hint: "Гідроліз є ендотермічним процесом ($+\\Delta H$). Згадайте закон розведення Оствальда.",
+        options: [
+          { text: "Зменшиться в обох випадках" },
+          { text: "Збільшиться при розбавленні та зменшиться при нагріванні" },
+          { text: "Збільшиться в обох випадках" },
+          { text: "Не залежить від цих чинників" }
+        ],
+        correct: 2,
+        explanation: "1) Гідроліз є ендотермічним процесом (зворотним до реакції нейтралізації, яка екзотермічна). Відповідно до принципу Ле Шательє, підвищення температури завжди посилює гідроліз.<br>2) Розбавлення водою зміщує рівновагу в бік продуктів розпаду та збільшує ступінь гідролізу $h = \\sqrt{K_h / C}$ (зі зменшенням концентрації $C$ частка гідролізованої солі зростає)."
+      },
+      {
+        id: 11,
+        topic: "Гідроліз",
+        type: "single",
+        points: 1,
+        question: "Укажіть ряд, у якому солі розташовані за ЗРОСТАННЯМ значення $\\text{pH}$ їхніх водних молярних розчинів однакової концентрації (від найбільш кислого до найбільш лужного):",
+        hint: "Сильнокисле (сіль слабкої основи/сильної кислоти) < нейтральне < слабколужне < сильнолужне.",
+        options: [
+          { text: "$\\text{AlCl}_3 < \\text{KCl} < \\text{Na}_2\\text{SO}_3 < \\text{Na}_3\\text{PO}_4$" },
+          { text: "$\\text{Na}_3\\text{PO}_4 < \\text{Na}_2\\text{SO}_3 < \\text{KCl} < \\text{AlCl}_3$" },
+          { text: "$\\text{KCl} < \\text{AlCl}_3 < \\text{Na}_3\\text{PO}_4 < \\text{Na}_2\\text{SO}_3$" },
+          { text: "$\\text{AlCl}_3 < \\text{Na}_3\\text{PO}_4 < \\text{KCl} < \\text{Na}_2\\text{SO}_3$" }
+        ],
+        correct: 0,
+        explanation: "1) $\\text{AlCl}_3$ — сіль слабкої основи та сильної кислоти, $\\text{pH} \\approx 3$ (кисле середовище).<br>2) $\\text{KCl}$ — сіль сильної основи та сильної кислоти, не гідролізує, $\\text{pH} = 7$ (нейтральне).<br>3) $\\text{Na}_2\\text{SO}_3$ — слабколужне середовище ($\text{H}_2\\text{SO}_3$ слабка, але сильніша за $\\text{H}_3\\text{PO}_4$ за третім ступенем).<br>4) $\\text{Na}_3\\text{PO}_4$ — сильний гідроліз $\\text{PO}_4^{3-}$, найвищий $\\text{pH} \\approx 12$."
+      },
+      {
+        id: 12,
+        topic: "ОВР",
+        type: "single",
+        points: 1,
+        question: "Який продукт відновлення Мангану утворюється при взаємодії калій перманганату $\\text{KMnO}_4$ із сульфітом натрію в СИЛЬНОЛУЖНОМУ середовищі (розчин $\\text{KOH}$)?",
+        hint: "В кислому середовищі — $\\text{Mn}^{2+}$, у нейтральному — $\\text{MnO}_2$, а в сильнолужному — манганат-іон.",
+        options: [
+          { text: "$\\text{MnSO}_4$ (безбарвний розчин)" },
+          { text: "$\\text{MnO}_2$ (бурий осад)" },
+          { text: "$\\text{K}_2\\text{MnO}_4$ (смарагдово-зелений розчин)" },
+          { text: "$\\text{Mn}_2\\text{O}_7$ (зелена олія)" }
+        ],
+        correct: 2,
+        explanation: "Поведінка перманганату залежить від кислотності середовища:<br>• Кисле ($H^+$): $\\text{MnO}_4^- + 5e^- \\rightarrow \\text{Mn}^{2+}$ (знебарвлення).<br>• Нейтральне ($H_2O$): $\\text{MnO}_4^- + 3e^- \\rightarrow \\text{MnO}_2\\downarrow$ (бурий осад).<br>• Лужне ($OH^-$): $\\text{MnO}_4^- + 1e^- \\rightarrow \\text{MnO}_4^{2-}$ (утворення темно-зеленого манганату)."
+      },
+      {
+        id: 13,
+        topic: "ОВР",
+        type: "single",
+        points: 1,
+        question: "Яка з наведених хімічних реакцій є реакцією ДИСПРОПОРЦІОНУВАННЯ (самоокиснення-самовідновлення)?",
+        hint: "Атоми одного й того самого елемента в одному вихідному ступені окиснення мають одночасно підвищувати і знижувати його.",
+        options: [
+          { text: "$\\text{NH}_4\\text{NO}_2 \\xrightarrow{t} \\text{N}_2 + 2\\text{H}_2\\text{O}$" },
+          { text: "$2\\text{NO}_2 + 2\\text{KOH} \\rightarrow \\text{KNO}_3 + \\text{KNO}_2 + \\text{H}_2\\text{O}$" },
+          { text: "$2\\text{H}_2\\text{S} + \\text{SO}_2 \\rightarrow 3\\text{S} + 2\\text{H}_2\\text{O}$" },
+          { text: "$\\text{Cu} + 2\\text{H}_2\\text{SO}_4(\\text{конц.}) \\rightarrow \\text{CuSO}_4 + \\text{SO}_2 + 2\\text{H}_2\\text{O}$" }
+        ],
+        correct: 1,
+        explanation: "У реакції $2\\text{NO}_2 + 2\\text{KOH} \\rightarrow \\text{KNO}_3 + \\text{KNO}_2 + \\text{H}_2\\text{O}$ атом Нітрогену перебуває у вихідній речовині в ступені окиснення $+4$. У продуктах він окиснюється до $+5$ ($\text{KNO}_3$) та відновлюється до $+3$ ($\text{KNO}_2$). Це диспропорціонування. Реакція $\\text{NH}_4\\text{NO}_2$ — внутрішньомолекулярна конпропорція, а $\\text{H}_2\\text{S} + \\text{SO}_2$ — міжмолекулярна конпропорція."
+      },
+      {
+        id: 14,
+        topic: "ОВР",
+        type: "single",
+        points: 1,
+        question: "Укажіть коефіцієнт перед відновником у рівнянні реакції між міддю та дуже розведеною нітратною кислотою, що протікає за схемою: $\\text{Cu} + \\text{HNO}_3 \\rightarrow \\text{Cu(NO}_3)_2 + \\text{NO} + \\text{H}_2\\text{O}$:",
+        hint: "Складіть електронний баланс: $\\text{Cu}^0 - 2e^- \\rightarrow \\text{Cu}^{2+}$, $\\text{N}^{+5} + 3e^- \\rightarrow \\text{N}^{+2}$.",
+        options: [
+          { text: "1" },
+          { text: "2" },
+          { text: "3" },
+          { text: "8" }
+        ],
+        correct: 2,
+        explanation: "Баланс:<br>$\\text{Cu}^0 - 2e^- \\rightarrow \\text{Cu}^{2+}$ | $\\times 3$ (відновник)<br>$\\text{N}^{+5} + 3e^- \\rightarrow \\text{N}^{+2}$ | $\\times 2$ (окисник)<br>Рівняння: $3\\text{Cu} + 8\\text{HNO}_3 \\rightarrow 3\\text{Cu(NO}_3)_2 + 2\\text{NO}\\uparrow + 4\\text{H}_2\\text{O}$. Відновником є мідь $\\text{Cu}$, коефіцієнт перед нею дорівнює 3."
+      },
+      {
+        id: 15,
+        topic: "ОВР",
+        type: "single",
+        points: 1,
+        question: "Яка сполука при взаємодії з відновником МОЖЕ відновитися до простої речовини, а при взаємодії з сильним окисником — окиснитися до сульфат-іона?",
+        hint: "Елемент має перебувати у проміжному ступені окиснення.",
+        options: [
+          { text: "$\\text{H}_2\\text{SO}_4$" },
+          { text: "$\\text{SO}_2$" },
+          { text: "$\\text{H}_2\\text{S}$" },
+          { text: "$\\text{FeS}_2$" }
+        ],
+        correct: 1,
+        explanation: "У $\\text{SO}_2$ Сульфур має проміжний ступінь окиснення $+4$. При взаємодії з відновниками (наприклад, $\\text{H}_2\\text{S}$) він відновлюється до $\\text{S}^0$. При дії сильних окисників (наприклад, $\\text{KMnO}_4, \\text{Br}_2, \\text{HNO}_3$) він окиснюється до $\\text{S}^{+6}$ (утворює $\\text{SO}_4^{2-}$). $\\text{H}_2\\text{SO}_4$ містить вищий ступінь $+6$ (лише окисник), а $\\text{H}_2\\text{S}$ — нижчий $-2$ (лише відновник)."
+      },
+      {
+        id: 16,
+        topic: "ОВР",
+        type: "single",
+        points: 1,
+        question: "Скільки електронів бере участь у процесі окиснення 1 моль піриту $\\text{FeS}_2$ під час його випалювання киснем за схемою: $\\text{FeS}_2 + \\text{O}_2 \\rightarrow \\text{Fe}_2\\text{O}_3 + \\text{SO}_2$?",
+        hint: "Зверніть увагу: окиснюються і Ферум, і Сульфур одночасно в кожній формульній одиниці.",
+        options: [
+          { text: "5 електронів" },
+          { text: "10 електронів" },
+          { text: "11 електронів" },
+          { text: "22 електрони" }
+        ],
+        correct: 2,
+        explanation: "У піриті $\\text{FeS}_2$: ступінь окиснення Феруму $+2$, а дисульфід-аніон $\\text{S}_2^{2-}$ має ступінь окиснення Сульфуру $-1$.<br>Процеси окиснення для 1 молекули $\\text{FeS}_2$:<br>$\\text{Fe}^{+2} - 1e^- \\rightarrow \\text{Fe}^{+3}$ (1 електрон)<br>$2\\text{S}^{-1} - 10e^- \\rightarrow 2\\text{S}^{+4}$ (10 електронів)<br>Разом: $1 + 10 = 11$ електронів віддає 1 моль $\\text{FeS}_2$."
+      },
+      {
+        id: 17,
+        topic: "РЙО",
+        type: "single",
+        points: 1,
+        question: "Яку речовину необхідно додати до розчину амоній хлориду, щоб виділився газ із різким запахом, що забарвлює вологий універсальний індикаторний папірець у синій колір?",
+        hint: "Якісна реакція на катіон амонію $\\text{NH}_4^+$.",
+        options: [
+          { text: "$\\text{AgNO}_3$" },
+          { text: "$\\text{H}_2\\text{SO}_4$" },
+          { text: "$\\text{Ca(OH)}_2$" },
+          { text: "$\\text{NaCl}$" }
+        ],
+        correct: 2,
+        explanation: "Якісною реакцією на йон амонію $\\text{NH}_4^+$ є дія лугів або розчинних основ: $\\text{NH}_4^+ + \\text{OH}^- \\xrightarrow{t} \\text{NH}_3\\uparrow + \\text{H}_2\\text{O}$. Амоніак є лужним газом, тому забарвлює вологий індикаторний папірець у синій колір. Джерелом $\\text{OH}^-$ серед наведених є кальцій гідроксид $\\text{Ca(OH)}_2$."
+      },
+      {
+        id: 18,
+        topic: "Гідроліз",
+        type: "single",
+        points: 1,
+        question: "Вкажіть йон, наявність якого у водному розчині спричиняє пригнічення гідролізу ферум(III) хлориду:",
+        hint: "Рівняння гідролізу: $\\text{Fe}^{3+} + \\text{H}_2\\text{O} \\rightleftharpoons \\text{FeOH}^{2+} + \\text{H}^+$. Що змістить рівновагу ліворуч?",
+        options: [
+          { text: "$\\text{OH}^-$" },
+          { text: "$\\text{H}^+$" },
+          { text: "$\\text{CO}_3^{2-}$" },
+          { text: "$\\text{CH}_3\\text{COO}^-$" }
+        ],
+        correct: 1,
+        explanation: "Рівняння гідролізу за першим ступенем: $\\text{Fe}^{3+} + \\text{H}_2\\text{O} \\rightleftharpoons \\text{FeOH}^{2+} + \\text{H}^+$. Додавання сильної кислоти (тобто катіонів $\\text{H}^+$) згідно з принципом Ле Шательє зміщує стан рівноваги ліворуч — у бік вихідних речовин, тим самим пригнічуючи гідроліз. Навпаки, додавання основ чи аніонів слабких кислот утилізує $\\text{H}^+$ і форсує гідроліз."
+      },
+
+      // --- PART 2: MATCHING TASKS (19–20, 3 points each: 1-3 to A-D) ---
+      {
+        id: 19,
+        topic: "РЙО",
+        type: "matching",
+        points: 3,
+        question: "Установіть відповідність між сумішшю реагентів у водному розчині (1–3) та зовнішнім ефектом перебігу реакції йонного обміну (А–Д):",
+        hint: "Пригадайте характерні кольори осадів купруму, феруму та виділення газів.",
+        leftItems: [
+          "1. $\\text{CuSO}_4 + \\text{NaOH}$",
+          "2. $\\text{FeCl}_2 + \\text{NaOH}$",
+          "3. $\\text{K}_2\\text{S} + \\text{H}_2\\text{SO}_4$"
+        ],
+        rightItems: [
+          "А виділення газу з неприємним запахом тухлих яєць",
+          "Б утворення блакитного драглистого осаду",
+          "В утворення сірувато-зеленого осаду, що на повітрі темніє і буріє",
+          "Г випадання яскраво-жовтого сирнистого осаду",
+          "Д виділення безбарвного газу без запаху"
+        ],
+        correctMap: { 1: "Б", 2: "В", 3: "А" },
+        explanation: "1 $\\rightarrow$ Б: $\\text{Cu}^{2+} + 2\\text{OH}^- \\rightarrow \\text{Cu(OH)}_2\\downarrow$ (блакитний осад).<br>2 $\\rightarrow$ В: $\\text{Fe}^{2+} + 2\\text{OH}^- \\rightarrow \\text{Fe(OH)}_2\\downarrow$ (зеленуватий осад, який швидко окиснюється киснем повітря до бурого $\\text{Fe(OH)}_3$).<br>3 $\\rightarrow$ А: $\\text{S}^{2-} + 2\\text{H}^+ \\rightarrow \\text{H}_2\\text{S}\\uparrow$ (сірководень — газ із запахом тухлих яєць)."
+      },
+      {
+        id: 20,
+        topic: "ОВР",
+        type: "matching",
+        points: 3,
+        question: "Установіть відповідність між схемою реакції (1–3) та зміною ступеня окиснення елемента-відновника (А–Д):",
+        hint: "Визначте відновник (елемент, що віддає електрони і підвищує ступінь окиснення).",
+        leftItems: [
+          "1. $\\text{K}_2\\text{Cr}_2\\text{O}_7 + \\text{HCl} \\rightarrow \\text{CrCl}_3 + \\text{Cl}_2 + \\text{KCl} + \\text{H}_2\\text{O}$",
+          "2. $\\text{KI} + \\text{KMnO}_4 + \\text{H}_2\\text{SO}_4 \\rightarrow \\text{I}_2 + \\text{MnSO}_4 + \\text{K}_2\\text{SO}_4 + \\text{H}_2\\text{O}$",
+          "3. $\\text{FeSO}_4 + \\text{HNO}_3 + \\text{H}_2\\text{SO}_4 \\rightarrow \\text{Fe}_2(\\text{SO}_4)_3 + \\text{NO} + \\text{H}_2\\text{O}$"
+        ],
+        rightItems: [
+          "А $\\text{Cl}^- \\rightarrow \\text{Cl}^0$",
+          "Б $\\text{I}^- \\rightarrow \\text{I}^0$",
+          "В $\\text{Fe}^{+2} \\rightarrow \\text{Fe}^{+3}$",
+          "Г $\\text{Cr}^{+6} \\rightarrow \\text{Cr}^{+3}$",
+          "Д $\\text{Mn}^{+7} \\rightarrow \\text{Mn}^{+2}$"
+        ],
+        correctMap: { 1: "А", 2: "Б", 3: "В" },
+        explanation: "Завдання вимагає знайти зміну для ВІДНОВНИКА (того, хто підвищує ступінь окиснення):<br>1 $\\rightarrow$ А: Хлор окиснюється з $-1$ до $0$ ($2\\text{Cl}^- - 2e^- \\rightarrow \\text{Cl}_2^0$).<br>2 $\\rightarrow$ Б: Йодид-іон окиснюється з $-1$ до $0$ ($2\\text{I}^- - 2e^- \\rightarrow \\text{I}_2^0$).<br>3 $\\rightarrow$ В: Ферум окиснюється з $+2$ до $+3$ ($\\text{Fe}^{+2} - 1e^- \\rightarrow \\text{Fe}^{+3}$)."
+      },
+
+      // --- PART 3: SHORT NUMERIC RESPONSE PROBLEMS (21–24, 2 points each) ---
+      {
+        id: 21,
+        topic: "ОВР",
+        type: "numeric",
+        points: 2,
+        question: "Складіть електронний баланс та доберіть коефіцієнти для схеми окисно-відновної реакції у кислому середовищі:<br>$$\\text{K}_2\\text{Cr}_2\\text{O}_7 + \\text{FeSO}_4 + \\text{H}_2\\text{SO}_4 \\rightarrow \\text{Cr}_2(\\text{SO}_4)_3 + \\text{Fe}_2(\\text{SO}_4)_3 + \\text{K}_2\\text{SO}_4 + \\text{H}_2\\text{O}$$<br>У відповіді запишіть <b>СУМУ ВСІХ КОЕФІЦІЄНТІВ</b> у зрівняному молекулярному рівнянні.",
+        hint: "$\\text{Cr}_2^{+6} + 6e^- \\rightarrow 2\\text{Cr}^{+3}$; $2\\text{Fe}^{+2} - 2e^- \\rightarrow 2\\text{Fe}^{+3}$. Зрівняйте сульфат-аніони кислоти.",
+        correctNumeric: 26,
+        tolerance: 0,
+        explanation: "1) Електронний баланс:<br>$\\text{Cr}_2\\text{O}_7^{2-} + 14\\text{H}^+ + 6e^- \\rightarrow 2\\text{Cr}^{3+} + 7\\text{H}_2\\text{O}$ | $\\times 1$<br>$2\\text{Fe}^{2+} - 2e^- \\rightarrow 2\\text{Fe}^{3+}$ | $\\times 3$<br>2) Розставляємо коефіцієнти перед солями заліза: треба 6 атомів Феруму, тому $6\\text{FeSO}_4$ та $3\\text{Fe}_2(\\text{SO}_4)_3$.<br>3) Рівняння:<br>$$\\mathbf{1}\\text{K}_2\\text{Cr}_2\\text{O}_7 + \\mathbf{6}\\text{FeSO}_4 + \\mathbf{7}\\text{H}_2\\text{SO}_4 \\rightarrow \\mathbf{1}\\text{Cr}_2(\\text{SO}_4)_3 + \\mathbf{3}\\text{Fe}_2(\\text{SO}_4)_3 + \\mathbf{1}\\text{K}_2\\text{SO}_4 + \\mathbf{7}\\text{H}_2\\text{O}$$<br>4) Сума коефіцієнтів: $1 + 6 + 7 + 1 + 3 + 1 + 7 = \\mathbf{26}$."
+      },
+      {
+        id: 22,
+        topic: "РЙО",
+        type: "numeric",
+        points: 2,
+        question: "До водного розчину, що містить $0,15\\text{ моль } \\text{Ba(OH)}_2$, додали розчин, що містить $0,10\\text{ моль } \\text{H}_3\\text{PO}_4$. Обчисліть масу (у грамах) утвореного осаду барій фосфату $\\text{Ba}_3(\\text{PO}_4)_2$, вважаючи вихід реакції кількісним ($M(\\text{Ba}_3(\\text{PO}_4)_2) = 601\\text{ г/моль}$). Відповідь округліть до десятих.",
+        hint: "Складіть молярне співвідношення між $\\text{Ba(OH)}_2$ та $\\text{H}_3\\text{PO}_4$. Перевірте, чи є надлишок або стехіометрична відповідність.",
+        correctNumeric: 30.1,
+        tolerance: 0.2,
+        explanation: "Рівняння реакції:<br>$$3\\text{Ba(OH)}_2 + 2\\text{H}_3\\text{PO}_4 \\rightarrow \\text{Ba}_3(\\text{PO}_4)_2\\downarrow + 6\\text{H}_2\\text{O}$$<br>Співвідношення кількостей речовин: $\\frac{n(\\text{Ba(OH)}_2)}{3} = \\frac{0,15}{3} = 0,05$; $\\frac{n(\\text{H}_3\\text{PO}_4)}{2} = \\frac{0,10}{2} = 0,05$. Регенти взяті в абсолютно стехіометричному співвідношенні!<br>Кількість осаду $n(\\text{Ba}_3(\\text{PO}_4)_2) = \\frac{0,15}{3} = 0,05\\text{ моль}$.<br>Маса осаду: $m = 0,05\\text{ моль} \\times 601\\text{ г/моль} = \\mathbf{30,05\\text{ г}}$ (округлено до десятих: $\\mathbf{30,1}$). Також зараховується 30."
+      },
+      {
+        id: 23,
+        topic: "ОВР",
+        type: "numeric",
+        points: 2,
+        question: "Під час термічного розкладання зразка калій нітрату $\\text{KNO}_3$ виділився кисень об'ємом 5,6 л (н.у.). Яка маса (у грамах) калій нітриту $\\text{KNO}_2$ при цьому утворилася? ($M(\\text{KNO}_2) = 85\\text{ г/моль}$).",
+        hint: "Рівняння: $2\\text{KNO}_3 \\rightarrow 2\\text{KNO}_2 + \\text{O}_2\\uparrow$. Знайдіть кількість моль кисню.",
+        correctNumeric: 42.5,
+        tolerance: 0.1,
+        explanation: "1) Рівняння розкладу: $2\\text{KNO}_3 \\xrightarrow{t} 2\\text{KNO}_2 + \\text{O}_2\\uparrow$.<br>2) Кількість виділеного кисню: $n(\\text{O}_2) = \\frac{5,6\\text{ л}}{22,4\\text{ л/моль}} = 0,25\\text{ моль}$.<br>3) За рівнянням: $n(\\text{KNO}_2) = 2 \\times n(\\text{O}_2) = 2 \\times 0,25 = 0,5\\text{ моль}$.<br>4) Маса утвореного нітриту: $m = 0,5\\text{ моль} \\times 85\\text{ г/моль} = \\mathbf{42,5\\text{ г}}$."
+      },
+      {
+        id: 24,
+        topic: "Гідроліз",
+        type: "numeric",
+        points: 2,
+        question: "До 200 г водного розчину з масовою часткою натрій карбонату 5,3% додали надлишок розчину алюміній хлориду, внаслідок чого відбувся повний взаємний гідроліз. Обчисліть сумарний об'єм (у літрах, н.у.) газу, що виділився в ході цієї реакції.",
+        hint: "$3\\text{Na}_2\\text{CO}_3 + 2\\text{AlCl}_3 + 3\\text{H}_2\\text{O} \\rightarrow 2\\text{Al(OH)}_3\\downarrow + 3\\text{CO}_2\\uparrow + 6\\text{NaCl}$. Знайдіть моль солі карбонату.",
+        correctNumeric: 2.24,
+        tolerance: 0.05,
+        explanation: "1) Маса чистого $\\text{Na}_2\\text{CO}_3$: $m = 200 \\times 0,053 = 10,6\\text{ г}$.<br>2) Молярна маса $\\text{Na}_2\\text{CO}_3 = 23\\times 2 + 12 + 48 = 106\\text{ г/моль}$.<br>3) Кількість речовини $\\text{Na}_2\\text{CO}_3$: $n = \\frac{10,6}{106} = 0,1\\text{ моль}$.<br>4) Рівняння незворотного спільного гідролізу:<br>$$3\\text{Na}_2\\text{CO}_3 + 2\\text{AlCl}_3 + 3\\text{H}_2\\text{O} \\rightarrow 2\\text{Al(OH)}_3\\downarrow + 3\\text{CO}_2\\uparrow + 6\\text{NaCl}$$<br>Співвідношення між $\\text{Na}_2\\text{CO}_3$ та $\\text{CO}_2$ дорівнює $3:3 = 1:1$.<br>Отже, $n(\\text{CO}_2) = n(\\text{Na}_2\\text{CO}_3) = 0,1\\text{ моль}$.<br>5) Об'єм вуглекислого газу за н.у.: $V = 0,1\\text{ моль} \\times 22,4\\text{ л/моль} = \\mathbf{2,24\\text{ л}}$."
+      }
+    ];
+
+    // STATE
+    let currentIdx = 0;
+    let userAnswers = {}; // { idx: val }
+    let verifiedAnswers = {}; // { idx: { isCorrect, pointsEarned } }
+    let flaggedSet = new Set();
+    let isTrainingMode = true; // training shows instantaneous checks
+
+    // INITIALIZATION
+    function initApp() {
+      renderPalette();
+      loadQuestion(0);
+      updateOverallStats();
+      lucide.createIcons();
+    }
+
+    // PALETTE RENDERING
+    function renderPalette() {
+      const p1 = document.getElementById("palettePart1");
+      const p2 = document.getElementById("palettePart2");
+      const p3 = document.getElementById("palettePart3");
+      p1.innerHTML = "";
+      p2.innerHTML = "";
+      p3.innerHTML = "";
+
+      quizData.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.onclick = () => loadQuestion(idx);
+        btn.className = getPaletteClass(idx);
+        btn.innerHTML = `<span class="font-bold text-xs">${idx + 1}</span>`;
+
+        if (idx < 18) {
+          p1.appendChild(btn);
+        } else if (idx < 20) {
+          p2.appendChild(btn);
+        } else {
+          p3.appendChild(btn);
+        }
+      });
+    }
+
+    function getPaletteClass(idx) {
+      const isCurrent = idx === currentIdx;
+      const isFlagged = flaggedSet.has(idx);
+      const ver = verifiedAnswers[idx];
+
+      let base = "h-9 w-full rounded-xl flex items-center justify-center transition border ";
+
+      if (isCurrent) {
+        return base + "bg-blue-700 text-white border-blue-700 shadow ring-2 ring-blue-300";
+      }
+      if (isFlagged) {
+        return base + "bg-amber-100 text-amber-900 border-amber-400 font-bold";
+      }
+      if (ver) {
+        if (ver.isCorrect) {
+          return base + "bg-emerald-100 text-emerald-900 border-emerald-400 font-bold";
+        } else {
+          return base + "bg-rose-100 text-rose-900 border-rose-400 font-bold";
+        }
+      }
+      if (userAnswers[idx] !== undefined) {
+        return base + "bg-slate-200 text-slate-800 border-slate-300 font-semibold";
+      }
+      return base + "bg-white text-slate-700 border-slate-200 hover:bg-slate-50";
+    }
+
+    // LOAD & RENDER QUESTION
+    function loadQuestion(idx) {
+      currentIdx = idx;
+      const q = quizData[idx];
+
+      // Meta badges
+      document.getElementById("qNumberBadge").textContent = `Завдання ${idx + 1}`;
+      document.getElementById("qCategoryBadge").textContent = q.topic;
+      document.getElementById("qPointsBadge").textContent = `${q.points} ${q.points === 1 ? 'бал' : 'бали'}`;
+      document.getElementById("currentIdxNum").textContent = idx + 1;
+
+      // Question text
+      document.getElementById("questionText").innerHTML = q.question;
+
+      // Hint setup
+      document.getElementById("hintContent").innerHTML = q.hint;
+      document.getElementById("hintBox").classList.add("hidden");
+
+      // Flag state
+      const flagText = document.getElementById("flagText");
+      if (flaggedSet.has(idx)) {
+        flagText.textContent = "У закладках";
+        document.getElementById("flagBtn").className = "flex items-center space-x-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 transition";
+      } else {
+        flagText.textContent = "В закладки";
+        document.getElementById("flagBtn").className = "flex items-center space-x-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 transition";
+      }
+
+      // Explanation box setup
+      const expContainer = document.getElementById("explanationContainer");
+      document.getElementById("explanationBody").innerHTML = q.explanation;
+      expContainer.classList.add("hidden");
+
+      // Feedback status text
+      const statusEl = document.getElementById("feedbackStatus");
+      const btnShowExp = document.getElementById("btnShowExplanation");
+      statusEl.textContent = "";
+
+      if (verifiedAnswers[idx]) {
+        btnShowExp.classList.remove("hidden");
+        if (verifiedAnswers[idx].isCorrect) {
+          statusEl.innerHTML = `<span class="text-emerald-600 flex items-center space-x-1"><i data-lucide="check-circle" class="w-4 h-4"></i> <span>Правильно! (+${verifiedAnswers[idx].pointsEarned} б.)</span></span>`;
+        } else {
+          statusEl.innerHTML = `<span class="text-rose-600 flex items-center space-x-1"><i data-lucide="alert-circle" class="w-4 h-4"></i> <span>Отримано ${verifiedAnswers[idx].pointsEarned} з ${q.points} б.</span></span>`;
+        }
+      } else {
+        btnShowExp.classList.add("hidden");
+      }
+
+      // Prev/Next state
+      document.getElementById("prevBtn").disabled = idx === 0;
+      const nextBtn = document.getElementById("nextBtn");
+      if (idx === quizData.length - 1) {
+        nextBtn.innerHTML = `<span>Завершити</span> <i data-lucide="check" class="w-4 h-4"></i>`;
+      } else {
+        nextBtn.innerHTML = `<span>Наступне</span> <i data-lucide="chevron-right" class="w-4 h-4"></i>`;
+      }
+
+      // Render Answer Interface depending on question type
+      const container = document.getElementById("answersContainer");
+      container.innerHTML = "";
+
+      if (q.type === "single") {
+        renderSingleChoices(q, idx, container);
+      } else if (q.type === "matching") {
+        renderMatchingMatrix(q, idx, container);
+      } else if (q.type === "numeric") {
+        renderNumericInput(q, idx, container);
+      }
+
+      renderPalette();
+      triggerKaTeX();
+      lucide.createIcons();
+    }
+
+    // TYPE 1: SINGLE CHOICE
+    function renderSingleChoices(q, idx, container) {
+      const letters = ["А", "Б", "В", "Г"];
+      const currentChoice = userAnswers[idx];
+      const isVerified = verifiedAnswers[idx] !== undefined;
+
+      q.options.forEach((opt, optIdx) => {
+        const item = document.createElement("div");
+        const isSelected = currentChoice === optIdx;
+
+        let style = "p-4 rounded-2xl border cursor-pointer transition flex items-center space-x-3.5 ";
+        
+        if (isVerified) {
+          if (optIdx === q.correct) {
+            style += "bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold ring-1 ring-emerald-400";
+          } else if (isSelected && optIdx !== q.correct) {
+            style += "bg-rose-50 border-rose-500 text-rose-950";
+          } else {
+            style += "bg-white border-slate-200 opacity-60";
+          }
+        } else {
+          if (isSelected) {
+            style += "bg-blue-50 border-blue-600 shadow-sm ring-1 ring-blue-500";
+          } else {
+            style += "bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50";
+          }
+        }
+
+        item.className = style;
+        item.onclick = () => {
+          userAnswers[idx] = optIdx;
+          delete verifiedAnswers[idx]; // reset check on modification
+          loadQuestion(idx);
+          updateOverallStats();
+        };
+
+        const badgeClass = isSelected
+          ? "w-8 h-8 rounded-xl bg-blue-700 text-white font-bold flex items-center justify-center flex-shrink-0"
+          : "w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-bold flex items-center justify-center flex-shrink-0";
+
+        item.innerHTML = `
+          <div class="${badgeClass}">${letters[optIdx]}</div>
+          <div class="text-sm sm:text-base flex-1">${opt.text}</div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // TYPE 2: MATCHING MATRIX (1-3 to А-Д)
+    function renderMatchingMatrix(q, idx, container) {
+      const wrap = document.createElement("div");
+      wrap.className = "space-y-5";
+
+      // 1. Items Description Box
+      const desc = document.createElement("div");
+      desc.className = "grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm";
+      
+      const leftPart = document.createElement("div");
+      leftPart.className = "space-y-2";
+      leftPart.innerHTML = "<div class='font-bold text-slate-900 uppercase text-[11px] mb-2'>Реагенти / Схеми:</div>" +
+        q.leftItems.map(item => `<div class='p-1.5 bg-white border border-slate-200 rounded-lg'>${item}</div>`).join("");
+
+      const rightPart = document.createElement("div");
+      rightPart.className = "space-y-2";
+      rightPart.innerHTML = "<div class='font-bold text-slate-900 uppercase text-[11px] mb-2'>Ознаки / Напівреакції:</div>" +
+        q.rightItems.map(item => `<div class='p-1.5 bg-white border border-slate-200 rounded-lg'>${item}</div>`).join("");
+
+      desc.appendChild(leftPart);
+      desc.appendChild(rightPart);
+      wrap.appendChild(desc);
+
+      // 2. Interactive Matrix Grid
+      const currentMap = userAnswers[idx] || {};
+      const cols = ["А", "Б", "В", "Г", "Д"];
+      const rows = [1, 2, 3];
+      const isVerified = verifiedAnswers[idx] !== undefined;
+
+      const matrixBox = document.createElement("div");
+      matrixBox.className = "p-4 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-x-auto";
+      matrixBox.innerHTML = `<div class="text-xs font-bold uppercase text-slate-500 mb-3 text-center sm:text-left">Матриця вибору логічних пар (по 1 балу за кожну пару):</div>`;
+
+      const tbl = document.createElement("table");
+      tbl.className = "w-full border-collapse text-center max-w-sm mx-auto text-xs sm:text-sm";
+
+      let head = `<thead class="bg-slate-100 text-slate-700 font-bold"><tr><th class="p-2 border border-slate-300 w-12">№</th>`;
+      cols.forEach(c => { head += `<th class="p-2 border border-slate-300 w-12">${c}</th>`; });
+      head += `</tr></thead>`;
+      tbl.innerHTML = head;
+
+      const tbody = document.createElement("tbody");
+      rows.forEach(r => {
+        const tr = document.createElement("tr");
+        let rowHtml = `<td class="font-bold border border-slate-300 bg-slate-50 text-slate-800 p-2">${r}</td>`;
+        cols.forEach(c => {
+          const isChecked = currentMap[r] === c;
+          let tdStyle = "border border-slate-300 p-2 text-center cursor-pointer ";
+
+          if (isVerified) {
+            const isCorrectCol = q.correctMap[r] === c;
+            if (isCorrectCol) {
+              tdStyle += "bg-emerald-100 font-bold text-emerald-900";
+            } else if (isChecked && !isCorrectCol) {
+              tdStyle += "bg-rose-100 text-rose-900";
+            }
+          } else if (isChecked) {
+            tdStyle += "bg-blue-100";
+          }
+
+          rowHtml += `
+            <td class="${tdStyle}" onclick="setMatrixCell(${idx}, ${r}, '${c}')">
+              <input type="radio" name="m-r-${idx}-${r}" class="matrix-radio w-4 h-4 text-blue-600 cursor-pointer" ${isChecked ? "checked" : ""}>
+            </td>
+          `;
+        });
+        tr.innerHTML = rowHtml;
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      matrixBox.appendChild(tbl);
+      wrap.appendChild(matrixBox);
+      container.appendChild(wrap);
+    }
+
+    window.setMatrixCell = function(qIdx, rowNum, colLetter) {
+      if (!userAnswers[qIdx]) userAnswers[qIdx] = {};
+      // 1-to-1 matching constraint
+      for (let r in userAnswers[qIdx]) {
+        if (userAnswers[qIdx][r] === colLetter && parseInt(r) !== rowNum) {
+          delete userAnswers[qIdx][r];
+        }
+      }
+      userAnswers[qIdx][rowNum] = colLetter;
+      delete verifiedAnswers[qIdx];
+      loadQuestion(qIdx);
+      updateOverallStats();
+    };
+
+    // TYPE 3: NUMERIC INPUT (Open format 21-24)
+    function renderNumericInput(q, idx, container) {
+      const box = document.createElement("div");
+      box.className = "p-5 bg-slate-50 border border-slate-200 rounded-2xl max-w-md mx-auto text-center space-y-4";
+
+      const currentVal = userAnswers[idx] !== undefined ? userAnswers[idx] : "";
+      const isVerified = verifiedAnswers[idx] !== undefined;
+
+      box.innerHTML = `
+        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider text-left">
+          Введіть розраховане числове значення:
+        </label>
+        <div class="flex items-center space-x-3">
+          <input type="number" step="any" id="numericInputField" value="${currentVal}" placeholder="Наприклад: 26 або 30.1" 
+            class="flex-1 text-center font-mono text-lg font-bold p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white">
+          <button onclick="saveNumericInput(${idx})" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-4 py-3 rounded-xl text-xs sm:text-sm transition">
+            Зберегти
+          </button>
+        </div>
+        <div class="text-[11px] text-slate-400 text-left">
+          Згідно з правилами НМТ: десяткові дроби записуйте через кому або крапку.
+        </div>
+      `;
+      container.appendChild(box);
+
+      // Auto-save on blur or enter
+      const inp = document.getElementById("numericInputField");
+      inp.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") saveNumericInput(idx);
+      });
+    }
+
+    window.saveNumericInput = function(idx) {
+      const inp = document.getElementById("numericInputField");
+      if (inp) {
+        const val = parseFloat(inp.value.replace(",", "."));
+        if (!isNaN(val)) {
+          userAnswers[idx] = val;
+          delete verifiedAnswers[idx];
+          loadQuestion(idx);
+          updateOverallStats();
+        }
+      }
+    };
+
+    // PEDAGOGICAL VERIFICATION CORE
+    function checkCurrentAnswer() {
+      const q = quizData[currentIdx];
+      const ans = userAnswers[currentIdx];
+
+      if (ans === undefined || ans === null) {
+        showMiniMessage("Спочатку виберіть або введіть відповідь!");
+        return;
+      }
+
+      let isCorrect = false;
+      let pointsEarned = 0;
+
+      if (q.type === "single") {
+        if (ans === q.correct) {
+          isCorrect = true;
+          pointsEarned = 1;
+        }
+      } else if (q.type === "matching") {
+        let matches = 0;
+        for (let r = 1; r <= 3; r++) {
+          if (ans[r] && ans[r] === q.correctMap[r]) {
+            matches++;
+          }
+        }
+        pointsEarned = matches;
+        if (matches === 3) isCorrect = true;
+      } else if (q.type === "numeric") {
+        const diff = Math.abs(ans - q.correctNumeric);
+        if (diff <= (q.tolerance || 0.05)) {
+          isCorrect = true;
+          pointsEarned = 2;
+        }
+      }
+
+      verifiedAnswers[currentIdx] = { isCorrect, pointsEarned };
+      loadQuestion(currentIdx);
+      document.getElementById("explanationContainer").classList.remove("hidden");
+      document.getElementById("btnShowExplanation").classList.remove("hidden");
+      updateOverallStats();
+    }
+
+    function toggleExplanation() {
+      const exp = document.getElementById("explanationContainer");
+      if (exp.classList.contains("hidden")) {
+        exp.classList.remove("hidden");
+        document.getElementById("explanationBtnText").textContent = "Сховати розбір";
+      } else {
+        exp.classList.add("hidden");
+        document.getElementById("explanationBtnText").textContent = "Показати розбір";
+      }
+    }
+
+    function toggleHint() {
+      const hint = document.getElementById("hintBox");
+      hint.classList.toggle("hidden");
+      triggerKaTeX();
+    }
+
+    function toggleFlag() {
+      if (flaggedSet.has(currentIdx)) {
+        flaggedSet.delete(currentIdx);
+      } else {
+        flaggedSet.add(currentIdx);
+      }
+      loadQuestion(currentIdx);
+    }
+
+    function navStep(delta) {
+      const target = currentIdx + delta;
+      if (target >= 0 && target < quizData.length) {
+        loadQuestion(target);
+      } else if (target === quizData.length) {
+        finishSession();
+      }
+    }
+
+    // STATS UPDATE & SCALED SCORE (100-200)
+    function updateOverallStats() {
+      let totalAnswered = 0;
+      let totalEarned = 0;
+
+      let ryoScored = 0, ryoTotal = 0;
+      let hydroScored = 0, hydroTotal = 0;
+      let ovrScored = 0, ovrTotal = 0;
+
+      quizData.forEach((q, idx) => {
+        if (userAnswers[idx] !== undefined) totalAnswered++;
+
+        // Topic categorisation
+        if (q.topic === "РЙО") ryoTotal += q.points;
+        if (q.topic === "Гідроліз") hydroTotal += q.points;
+        if (q.topic === "ОВР") ovrTotal += q.points;
+
+        if (verifiedAnswers[idx]) {
+          const pts = verifiedAnswers[idx].pointsEarned;
+          totalEarned += pts;
+          if (q.topic === "РЙО") ryoScored += pts;
+          if (q.topic === "Гідроліз") hydroScored += pts;
+          if (q.topic === "ОВР") ovrScored += pts;
+        }
+      });
+
+      document.getElementById("answeredCounter").textContent = `${totalAnswered}/24 виконано`;
+
+      // Stat bars
+      document.getElementById("statRyo").textContent = `${ryoScored}/${ryoTotal} б.`;
+      document.getElementById("barStatRyo").style.width = `${(ryoScored / (ryoTotal || 1)) * 100}%`;
+
+      document.getElementById("statHydro").textContent = `${hydroScored}/${hydroTotal} б.`;
+      document.getElementById("barStatHydro").style.width = `${(hydroScored / (hydroTotal || 1)) * 100}%`;
+
+      document.getElementById("statOvr").textContent = `${ovrScored}/${ovrTotal} б.`;
+      document.getElementById("barStatOvr").style.width = `${(ovrScored / (ovrTotal || 1)) * 100}%`;
+
+      // Return metrics for summary
+      return { totalEarned, maxPoints: 32 };
+    }
+
+    function finishSession() {
+      // Force verify any answered but unverified question
+      quizData.forEach((q, idx) => {
+        if (userAnswers[idx] !== undefined && !verifiedAnswers[idx]) {
+          const ans = userAnswers[idx];
+          let isCorrect = false;
+          let pointsEarned = 0;
+          if (q.type === "single" && ans === q.correct) {
+            isCorrect = true; pointsEarned = 1;
+          } else if (q.type === "matching") {
+            let m = 0;
+            for (let r = 1; r <= 3; r++) if (ans[r] === q.correctMap[r]) m++;
+            pointsEarned = m; if (m === 3) isCorrect = true;
+          } else if (q.type === "numeric") {
+            if (Math.abs(ans - q.correctNumeric) <= (q.tolerance || 0.05)) {
+              isCorrect = true; pointsEarned = 2;
+            }
+          }
+          verifiedAnswers[idx] = { isCorrect, pointsEarned };
+        }
+      });
+
+      const { totalEarned } = updateOverallStats();
+      renderPalette();
+
+      // Official NMT Formula approximation for 32 max raw points
+      // Minimum threshold ~ 4 points -> 100. Max 32 -> 200.
+      let scaled = 100;
+      if (totalEarned > 3) {
+        scaled = Math.round(100 + ((totalEarned - 3) / 29) * 100);
+      }
+      if (scaled > 200) scaled = 200;
+
+      document.getElementById("totalPointsScored").textContent = totalEarned;
+      document.getElementById("scaledNmtScore").textContent = scaled;
+
+      const rec = document.getElementById("recommendationText");
+      if (scaled === 200) {
+        rec.innerHTML = "🏆 <b>Блискучий результат!</b> Ви володієте темами РЙО, гідролізу та ОВР на рівні 200 балів. Жодна тестова пастка не стала на заваді.";
+      } else if (scaled >= 180) {
+        rec.innerHTML = "👏 <b>Відмінна підготовка!</b> Зверніть увагу на розрахункові задачі та специфічні випадки диспропорціонування для закріплення абсолютного максимуму.";
+      } else {
+        rec.innerHTML = "💡 <b>Цільова зона росту:</b> Обов'язково поверніться до завдань, позначених червоним кольором, відкрийте їхні <i>Повні академічні аналізи</i> та повторіть умови незворотного гідролізу і підбір коефіцієнтів методом напівреакцій.";
+      }
+
+      openModal("summaryModal");
+    }
+
+    function resetEverything() {
+      userAnswers = {};
+      verifiedAnswers = {};
+      flaggedSet.clear();
+      closeModal("summaryModal");
+      initApp();
+    }
+
+    function toggleTrainingMode() {
+      isTrainingMode = !isTrainingMode;
+      const modeText = document.getElementById("modeText");
+      modeText.textContent = isTrainingMode ? "Режим: Навчальний" : "Режим: Контрольний";
+    }
+
+    function triggerKaTeX() {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function showMiniMessage(msg) {
+      const statusEl = document.getElementById("feedbackStatus");
+      statusEl.innerHTML = `<span class="text-amber-700 bg-amber-100 px-3 py-1 rounded-lg">${msg}</span>`;
+      setTimeout(() => { statusEl.innerHTML = ""; }, 3000);
+    }
+
+    window.openModal = function(id) {
+      document.getElementById(id).classList.remove("hidden");
+    };
+    window.closeModal = function(id) {
+      document.getElementById(id).classList.add("hidden");
+    };
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
